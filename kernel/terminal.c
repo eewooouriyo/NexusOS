@@ -1,4 +1,5 @@
 #include <nexus/terminal.h>
+#include <nexus/io.h>
 
 #define VGA_WIDTH  80
 #define VGA_HEIGHT 25
@@ -22,10 +23,10 @@ static uint16_t make_entry(char c, uint8_t color)
 static void move_cursor(void)
 {
     uint16_t position = (uint16_t)(terminal_row * VGA_WIDTH + terminal_column);
-    __asm__ volatile ("outb %0, $0x3D4" : : "a"((uint8_t)0x0F));
-    __asm__ volatile ("outb %0, $0x3D5" : : "a"((uint8_t)(position & 0xFF)));
-    __asm__ volatile ("outb %0, $0x3D4" : : "a"((uint8_t)0x0E));
-    __asm__ volatile ("outb %0, $0x3D5" : : "a"((uint8_t)(position >> 8)));
+    outb(0x3D4, 0x0F);
+    outb(0x3D5, (uint8_t)(position & 0xFF));
+    outb(0x3D4, 0x0E);
+    outb(0x3D5, (uint8_t)(position >> 8));
 }
 
 static void scroll_if_needed(void)

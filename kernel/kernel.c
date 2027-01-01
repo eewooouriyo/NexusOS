@@ -1,6 +1,7 @@
 #include <nexus/gdt.h>
 #include <nexus/interrupts.h>
 #include <nexus/keyboard.h>
+#include <nexus/pci.h>
 #include <nexus/terminal.h>
 #include <nexus/timer.h>
 #include <stdint.h>
@@ -32,11 +33,13 @@ void kernel_main(uint32_t magic, uint32_t multiboot_info)
     interrupts_initialize();
     timer_initialize(100);
     keyboard_initialize();
+    pci_initialize();
 
     terminal_writeline("GDT: initialized");
     terminal_writeline("IDT/PIC: initialized");
     terminal_writeline("PIT: 100 Hz");
     terminal_writeline("PS/2 keyboard: IRQ1 enabled");
+    terminal_writeline("PCI: automatic hardware enumeration completed");
     terminal_writeline("Type 'help' to see available commands.");
     terminal_writeline("");
 

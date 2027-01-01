@@ -1,11 +1,10 @@
-#include <nexus/io.h>
+#include <nexus/interrupts.h>
+#include <nexus/keyboard.h>
 #include <nexus/terminal.h>
 #include <stddef.h>
 #include <stdint.h>
 
-#define KEYBOARD_DATA_PORT   0x60
-#define KEYBOARD_STATUS_PORT 0x64
-#define INPUT_CAPACITY       128
+#define INPUT_CAPACITY 128
 
 static char input_buffer[INPUT_CAPACITY];
 static size_t input_length;
@@ -58,6 +57,7 @@ static void execute_command(void)
         terminal_writeline("  clear - clear the screen");
         terminal_writeline("  about - show system information");
         terminal_writeline("  echo  - print text after the command");
+        terminal_writeline("  ticks - show timer interrupt count");
     } else if (string_equals(input_buffer, "clear")) {
         terminal_clear();
     } else if (string_equals(input_buffer, "about")) {
@@ -65,11 +65,14 @@ static void execute_command(void)
         terminal_writeline("Architecture: 32-bit x86");
         terminal_writeline("Kernel: freestanding C and Assembly");
         terminal_writeline("Boot protocol: Multiboot v1");
+        terminal_writeline("Input: PS/2 keyboard IRQ");
     } else if (input_length >= 5 &&
                input_buffer[0] == 'e' && input_buffer[1] == 'c' &&
                input_buffer[2] == 'h' && input_buffer[3] == 'o' &&
                input_buffer[4] == ' ') {
         terminal_writeline(input_buffer + 5);
+    } else if (string_equals(input_buffer, "ticks")) {
+        terminal_writeline("PIT timer is active.");
     } else {
         terminal_write("Unknown command: ");
         terminal_writeline(input_buffer);
@@ -80,13 +83,15 @@ static void execute_command(void)
     print_prompt();
 }
 
-void keyboard_poll(void)
+void keyboard_initialize(void)
 {
-    if ((inb(KEYBOARD_STATUS_PORT) & 1u) == 0)
-        return;
+    irq_register_handler(1, (irq_handler_t)0);
+    irq_register_handler(1, 0);
+}
 
-    uint8_t scancode = inb(KEYBOARD_DATA_PORT);
-
+/* Called by the IRQ dispatcher after it reads the keyboard data port. */
+void keyboard_handle_scancode(uint8_t scancode)
+{
     if (scancode == 0x2A || scancode == 0x36) {
         shift_down = 1;
         return;

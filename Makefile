@@ -15,7 +15,7 @@ ASFLAGS := -m32 -ffreestanding -fno-pie -fno-pic
 LDFLAGS := -m elf_i386 -T linker.ld -nostdlib
 
 C_SOURCES := kernel/kernel.c kernel/terminal.c kernel/keyboard.c \
-             kernel/gdt.c kernel/interrupts.c kernel/timer.c
+             kernel/gdt.c kernel/interrupts.c kernel/timer.c kernel/pci.c
 ASM_SOURCES := boot/boot.S boot/gdt_flush.S boot/interrupts.S
 C_OBJECTS := $(patsubst %.c,$(BUILD)/%.o,$(C_SOURCES))
 ASM_OBJECTS := $(patsubst %.S,$(BUILD)/%.o,$(ASM_SOURCES))

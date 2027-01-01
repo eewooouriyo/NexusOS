@@ -1,13 +1,16 @@
+#include <nexus/gdt.h>
+#include <nexus/interrupts.h>
+#include <nexus/keyboard.h>
 #include <nexus/terminal.h>
+#include <nexus/timer.h>
 #include <stdint.h>
-
-extern void keyboard_poll(void);
 
 #define MULTIBOOT_BOOTLOADER_MAGIC 0x2BADB002u
 
 void kernel_main(uint32_t magic, uint32_t multiboot_info)
 {
     (void)multiboot_info;
+    __asm__ volatile ("cli");
 
     terminal_initialize();
     terminal_set_color(11, 0);
@@ -25,7 +28,15 @@ void kernel_main(uint32_t magic, uint32_t multiboot_info)
             __asm__ volatile ("cli; hlt");
     }
 
-    terminal_writeline("Kernel initialization complete.");
+    gdt_initialize();
+    interrupts_initialize();
+    timer_initialize(100);
+    keyboard_initialize();
+
+    terminal_writeline("GDT: initialized");
+    terminal_writeline("IDT/PIC: initialized");
+    terminal_writeline("PIT: 100 Hz");
+    terminal_writeline("PS/2 keyboard: IRQ1 enabled");
     terminal_writeline("Type 'help' to see available commands.");
     terminal_writeline("");
 
@@ -34,9 +45,7 @@ void kernel_main(uint32_t magic, uint32_t multiboot_info)
     terminal_set_color(15, 0);
     terminal_write("> ");
 
-    /* Interrupts are not configured yet: keep polling the keyboard. */
-    for (;;) {
-        keyboard_poll();
-        __asm__ volatile ("pause");
-    }
+    __asm__ volatile ("sti");
+    for (;;)
+        __asm__ volatile ("hlt");
 }

@@ -1,4 +1,3 @@
-#include <nexus/interrupts.h>
 #include <nexus/keyboard.h>
 #include <nexus/terminal.h>
 #include <stddef.h>
@@ -85,8 +84,7 @@ static void execute_command(void)
 
 void keyboard_initialize(void)
 {
-    irq_register_handler(1, (irq_handler_t)0);
-    irq_register_handler(1, 0);
+    /* IRQ1 is connected to keyboard_handle_scancode by irq_dispatch. */
 }
 
 /* Called by the IRQ dispatcher after it reads the keyboard data port. */

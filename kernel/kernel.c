@@ -34,8 +34,9 @@ void kernel_main(uint32_t magic, uint32_t multiboot_info)
     terminal_set_color(15, 0);
     terminal_write("> ");
 
+    /* Interrupts are not configured yet: keep polling the keyboard. */
     for (;;) {
         keyboard_poll();
-        __asm__ volatile ("hlt");
+        __asm__ volatile ("pause");
     }
 }

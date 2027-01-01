@@ -101,6 +101,12 @@ void irq_dispatch(uint32_t irq)
     if (irq >= 16)
         return;
 
+    if (irq == 1) {
+        uint8_t scancode = inb(0x60);
+        extern void keyboard_handle_scancode(uint8_t scancode);
+        keyboard_handle_scancode(scancode);
+    }
+
     if (handlers[irq])
         handlers[irq]();
 

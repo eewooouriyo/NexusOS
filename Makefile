@@ -14,8 +14,12 @@ CFLAGS := -m32 -std=gnu11 -O2 -Wall -Wextra -Werror \
 ASFLAGS := -m32 -ffreestanding -fno-pie -fno-pic
 LDFLAGS := -m elf_i386 -T linker.ld -nostdlib
 
-C_SOURCES := kernel/kernel.c kernel/terminal.c kernel/keyboard.c
-OBJECTS := $(patsubst %.c,$(BUILD)/%.o,$(C_SOURCES)) $(BUILD)/boot/boot.o
+C_SOURCES := kernel/kernel.c kernel/terminal.c kernel/keyboard.c \
+             kernel/gdt.c kernel/interrupts.c kernel/timer.c
+ASM_SOURCES := boot/boot.S boot/gdt_flush.S boot/interrupts.S
+C_OBJECTS := $(patsubst %.c,$(BUILD)/%.o,$(C_SOURCES))
+ASM_OBJECTS := $(patsubst %.S,$(BUILD)/%.o,$(ASM_SOURCES))
+OBJECTS := $(C_OBJECTS) $(ASM_OBJECTS)
 
 .PHONY: all iso clean run check-tools
 
@@ -23,13 +27,13 @@ all: $(KERNEL)
 
 iso: $(ISO)
 
-$(BUILD)/boot/boot.o: boot/boot.S
-	@mkdir -p $(dir $@)
-	$(CC) $(ASFLAGS) -c $< -o $@
-
-$(BUILD)/kernel/%.o: kernel/%.c
+$(BUILD)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD)/%.o: %.S
+	@mkdir -p $(dir $@)
+	$(CC) $(ASFLAGS) -c $< -o $@
 
 $(KERNEL): $(OBJECTS) linker.ld
 	$(LD) $(LDFLAGS) -o $@ $(OBJECTS)

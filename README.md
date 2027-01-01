@@ -62,10 +62,15 @@ NEXUS OS is under active development. Features listed above are project goals an
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
-## Author
+## Authors
 
 **eewooouriyo**
 
+*//and ChatGPT*
+
+## Contributors
+
+none
 ---
 
 *Built from scratch. Designed to evolve.*

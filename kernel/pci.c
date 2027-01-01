@@ -48,7 +48,6 @@ static void pci_report(uint8_t bus, uint8_t device, uint8_t function)
 
     uint32_t class_info = pci_read(bus, device, function, 0x08);
     uint8_t revision = (uint8_t)(class_info & 0xFFu);
-    uint8_t prog_if = (uint8_t)((class_info >> 8) & 0xFFu);
     uint8_t subclass = (uint8_t)((class_info >> 16) & 0xFFu);
     uint8_t class_code = (uint8_t)((class_info >> 24) & 0xFFu);
     uint16_t vendor = (uint16_t)(identity & 0xFFFFu);

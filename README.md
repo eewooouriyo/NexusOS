@@ -71,6 +71,7 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE) for detai
 ## Contributors
 
 none
+
 ---
 
 *Built from scratch. Designed to evolve.*

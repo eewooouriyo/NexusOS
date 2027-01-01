@@ -1,0 +1,33 @@
+# Object and binary files
+*.o
+*.obj
+*.bin
+*.elf
+*.a
+*.so
+
+# ISO images
+*.iso
+
+# Build directories
+build/
+dist/
+iso/
+
+# Debug and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# IDE settings
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated GRUB files
+boot/grub/grub.cfg.tmp
